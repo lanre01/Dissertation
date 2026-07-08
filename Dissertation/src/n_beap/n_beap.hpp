@@ -34,6 +34,11 @@ public:
     , size_(0)
     , interval_(0, 0)
     {
+#ifdef DEBUG
+CACHE_HIT = 0;
+CACHE_MISS = 0;
+#endif
+
         initFactorials();
     }
 
@@ -51,6 +56,11 @@ public:
     , size_(0)
     , interval_(0, 0)
     {
+#ifdef DEBUG
+CACHE_HIT = 0;
+CACHE_MISS = 0;
+#endif
+
         initFactorials();
         size_ = container_.size();
 
@@ -900,10 +910,6 @@ size_t NBeap<T, N, Compare>::getBestChildIndex(
 template <Comparable T, size_t N, typename Compare>
 bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
 {
-    #ifdef DEBUG
-    CACHE_HIT = 0;
-    #endif
-
     if (size_ <= 0 || compare(container_[0], val))
     {
         return false;
@@ -913,7 +919,7 @@ bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
     std::array<size_t, 2 * CACHE_SIZE> CACHE{};
 
     std::vector<size_t> stack;
-    stack.reserve(2 * INTERVALSIZE(interval_));
+    stack.reserve(2 * N);
 
     auto slot = 2 * (height_ % CACHE_SIZE);
     CACHE[slot] = interval_.first;
@@ -993,8 +999,7 @@ bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
         else 
         {
             #ifdef DEBUG
-            if (CACHE_MISS > 0)
-                std::cout << "Cache hit =" << CACHE_HIT << ", CACHE_MISS=" << CACHE_MISS << std::endl; 
+            std::cout << "Cache hit =" << CACHE_HIT << ", CACHE_MISS=" << CACHE_MISS << std::endl; 
             #endif
             out.first = loc;
             out.second = h;
@@ -1003,8 +1008,7 @@ bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
     }
 
     #ifdef DEBUG
-    if (CACHE_MISS > 0)
-        std::cout << "Cache hit =" << CACHE_HIT << ", CACHE_MISS=" << CACHE_MISS << std::endl; 
+    std::cout << "Cache hit =" << CACHE_HIT << ", CACHE_MISS=" << CACHE_MISS << std::endl; 
     #endif
 
     return false;
