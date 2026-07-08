@@ -13,6 +13,8 @@
 #include <cmath>
 #include <cassert>
 #include <array>
+#include <queue>
+
 
 template<typename T>
 concept Comparable = requires(T a, T b) {
@@ -34,6 +36,12 @@ public:
     , size_(0)
     , interval_(0, 0)
     {
+
+#ifdef DEBUG
+CACHE_HIT = 0;
+CACHE_MISS = 0;
+#endif
+
         initFactorials();
     }
 
@@ -51,6 +59,12 @@ public:
     , size_(0)
     , interval_(0, 0)
     {
+
+#ifdef DEBUG
+CACHE_HIT = 0;
+CACHE_MISS = 0;
+#endif
+
         initFactorials();
         size_ = container_.size();
 
@@ -897,13 +911,118 @@ size_t NBeap<T, N, Compare>::getBestChildIndex(
     }
 }
 
+// template <Comparable T, size_t N, typename Compare>
+// bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
+// {
+
+//     if (size_ <= 0 || compare(container_[0], val))
+//     {
+//         return false;
+//     }
+
+//     constexpr int CACHE_SIZE = 10;
+//     std::array<size_t, 2 * CACHE_SIZE> CACHE{};
+
+//     std::vector<size_t> stack;
+//     stack.reserve(2 * INTERVALSIZE(interval_));
+
+//     auto slot = 2 * (height_ % CACHE_SIZE);
+//     CACHE[slot] = interval_.first;
+//     CACHE[slot + 1] = interval_.second;
+
+//     stack.push_back(interval_.first);
+//     stack.push_back(height_);
+
+//     while (!stack.empty())
+//     {
+//         assert(stack.size() >= 2);
+
+//         const auto h = stack.back();
+//         stack.pop_back();
+
+//         const auto loc = stack.back();
+//         stack.pop_back();
+
+//         const auto slot = 2 * (h % CACHE_SIZE);
+
+//         std::pair<size_t, size_t> currentInterval;
+
+//         if (loc >= CACHE[slot] && loc <= CACHE[slot + 1])
+//         {
+//             currentInterval = {CACHE[slot], CACHE[slot + 1]};
+//             #ifdef DEBUG
+//             CACHE_HIT++;
+//             #endif
+//         }
+//         else
+//         {
+//             currentInterval = span(h, N);
+//             CACHE[slot] = currentInterval.first;
+//             CACHE[slot + 1] = currentInterval.second;
+//             #ifdef DEBUG
+//             CACHE_MISS++;
+//             #endif
+//         }
+
+//         if(loc >= size_ || compare(container_[loc], val))
+//         {
+//             // going up 
+//             auto prevLevelInterval = getPreviousLevelInterval(h, currentInterval);
+//             auto parent = loc - INTERVALSIZE(prevLevelInterval);
+//             if(parent <= prevLevelInterval.second)
+//             {
+//                 const auto pSlot = 2 * ((h - 1) % CACHE_SIZE);
+//                 CACHE[pSlot] = prevLevelInterval.first;
+//                 CACHE[pSlot + 1] = prevLevelInterval.second;
+//                 stack.push_back(parent);
+//                 stack.push_back(h - 1);
+//             }
+//             continue;
+            
+//         }
+//         else if(compare(val, container_[loc]))
+//         {
+//             // going down
+//             auto firstChild = loc + INTERVALSIZE(currentInterval);
+//             auto firstUniqueChildPosAndMaxNumOfChildren = 
+//                 getFirstUniqueChildPos(loc, firstChild, h, currentInterval);
+//             auto maxNumberOfChildren = firstUniqueChildPosAndMaxNumOfChildren.second;
+//             auto firstUniqueChild = firstUniqueChildPosAndMaxNumOfChildren.first;
+//             auto nextLevelInterval = getNextLevelInterval(h, currentInterval);
+//             const auto cSlot = 2 * ((h + 1) % CACHE_SIZE);
+//             CACHE[cSlot] = nextLevelInterval.first;
+//             CACHE[cSlot + 1] = nextLevelInterval.second; 
+//             while(maxNumberOfChildren > 0)
+//             {
+//                 stack.push_back(firstUniqueChild);
+//                 stack.push_back(h + 1);
+//                 firstUniqueChild++;
+//                 maxNumberOfChildren--;
+//             }
+//             continue;
+//         }
+//         else 
+//         {
+//             #ifdef DEBUG
+//             std::cout << "Cache hit =" << CACHE_HIT << ", CACHE_MISS=" << CACHE_MISS << std::endl; 
+//             #endif
+//             out.first = loc;
+//             out.second = h;
+//             return true;
+//         }
+//     }
+
+//     #ifdef DEBUG
+//     std::cout << "Cache hit =" << CACHE_HIT << ", CACHE_MISS=" << CACHE_MISS << std::endl; 
+//     #endif
+
+//     return false;
+// }
+
+
 template <Comparable T, size_t N, typename Compare>
 bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
 {
-    #ifdef DEBUG
-    CACHE_HIT = 0;
-    #endif
-
     if (size_ <= 0 || compare(container_[0], val))
     {
         return false;
@@ -912,25 +1031,25 @@ bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
     constexpr int CACHE_SIZE = 10;
     std::array<size_t, 2 * CACHE_SIZE> CACHE{};
 
-    std::vector<size_t> stack;
-    stack.reserve(2 * INTERVALSIZE(interval_));
+    std::queue<size_t> queue;
 
     auto slot = 2 * (height_ % CACHE_SIZE);
     CACHE[slot] = interval_.first;
     CACHE[slot + 1] = interval_.second;
 
-    stack.push_back(interval_.first);
-    stack.push_back(height_);
+    queue.push(interval_.first);
+    queue.push(height_);
 
-    while (!stack.empty())
+
+    while (queue.size() > 0 )
     {
-        assert(stack.size() >= 2);
+        assert(queue.size() >= 2);
 
-        const auto h = stack.back();
-        stack.pop_back();
+        const auto loc = queue.front();
+        queue.pop();
 
-        const auto loc = stack.back();
-        stack.pop_back();
+        const auto h = queue.front();
+        queue.pop();
 
         const auto slot = 2 * (h % CACHE_SIZE);
 
@@ -963,8 +1082,8 @@ bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
                 const auto pSlot = 2 * ((h - 1) % CACHE_SIZE);
                 CACHE[pSlot] = prevLevelInterval.first;
                 CACHE[pSlot + 1] = prevLevelInterval.second;
-                stack.push_back(parent);
-                stack.push_back(h - 1);
+                queue.push(parent);
+                queue.push(h - 1);
             }
             continue;
             
@@ -983,8 +1102,8 @@ bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
             CACHE[cSlot + 1] = nextLevelInterval.second; 
             while(maxNumberOfChildren > 0)
             {
-                stack.push_back(firstUniqueChild);
-                stack.push_back(h + 1);
+                queue.push(firstUniqueChild);
+                queue.push(h + 1);
                 firstUniqueChild++;
                 maxNumberOfChildren--;
             }
@@ -993,8 +1112,7 @@ bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
         else 
         {
             #ifdef DEBUG
-            if (CACHE_MISS > 0)
-                std::cout << "Cache hit =" << CACHE_HIT << ", CACHE_MISS=" << CACHE_MISS << std::endl; 
+            std::cout << "Cache hit =" << CACHE_HIT << ", CACHE_MISS=" << CACHE_MISS << std::endl; 
             #endif
             out.first = loc;
             out.second = h;
@@ -1003,8 +1121,7 @@ bool NBeap<T, N, Compare>::searchND(T val, std::pair<size_t, size_t> &out)
     }
 
     #ifdef DEBUG
-    if (CACHE_MISS > 0)
-        std::cout << "Cache hit =" << CACHE_HIT << ", CACHE_MISS=" << CACHE_MISS << std::endl; 
+    std::cout << "Cache hit =" << CACHE_HIT << ", CACHE_MISS=" << CACHE_MISS << std::endl; 
     #endif
 
     return false;

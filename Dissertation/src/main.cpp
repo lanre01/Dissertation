@@ -45,7 +45,7 @@ int main()
 
     // nbeap.insert(10);
 
-    /*int MAX_NUMBER = 10;
+    int MAX_NUMBER = 10;
     auto data = generateRandomData(MAX_NUMBER);
     Beap<int> beap = Beap<int>(data);
 
@@ -57,7 +57,7 @@ int main()
             std::cout << "Failed: " << current << "is less than" << prev << std::endl;
         }
         prev = current;
-    }*/
+    }
 
     // size_t MAX_NUMBER = 10000;
     // auto data = generateRandomData(MAX_NUMBER);
@@ -97,7 +97,7 @@ int main()
 
 
 
-    createFilesWithNumber();
+    // createFilesWithNumber();
 
     std::cout << "end" << std::endl;
 

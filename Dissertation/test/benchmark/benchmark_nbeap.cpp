@@ -213,22 +213,23 @@ static double percentile(std::vector<double> v, double p) {
     ->ComputeStatistics("p99", [](const std::vector<double>& v){ return percentile(v, 99.0); });
 
 #define REGISTER_BEAP_BENCH(T, N) \
-BENCHMARK_TEMPLATE(BM_Construct, T, N)->RangeMultiplier(4)->Range(256, 1<<20)\
-    ADD_STATS();\
-BENCHMARK_TEMPLATE(BM_PushRandom, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
-    ADD_STATS(); \
-BENCHMARK_TEMPLATE(BM_PushSortedAsc, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
-    ADD_STATS(); \
-BENCHMARK_TEMPLATE(BM_PushSortedDesc, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
-    ADD_STATS(); \
-BENCHMARK_TEMPLATE(BM_Extract, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
-    ADD_STATS(); \
 BENCHMARK_TEMPLATE(BM_Remove, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
     ADD_SSTATS(); \
 BENCHMARK_TEMPLATE(BM_Search, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
     ADD_SSTATS(); \
 BENCHMARK_TEMPLATE(BM_SSearch, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
     ADD_SSTATS();
+// BENCHMARK_TEMPLATE(BM_Construct, T, N)->RangeMultiplier(4)->Range(256, 1<<20)\
+//     ADD_STATS();\
+// BENCHMARK_TEMPLATE(BM_PushRandom, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
+//     ADD_STATS(); \
+// BENCHMARK_TEMPLATE(BM_PushSortedAsc, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
+//     ADD_STATS(); \
+// BENCHMARK_TEMPLATE(BM_PushSortedDesc, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
+//     ADD_STATS(); \
+// BENCHMARK_TEMPLATE(BM_Extract, T, N)->RangeMultiplier(2)->Range(256, 1<<20) \
+//     ADD_STATS(); \
+
 
 
 
